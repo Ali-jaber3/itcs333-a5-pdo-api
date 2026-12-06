@@ -44,7 +44,24 @@ if ($method === 'GET') {
 
 
 // POST: Create a new product
-if ($method ==='POST') {
+if ($method === 'POST' || $method === 'PUT') {
+
+
+    // Check if the product exists
+if ($method === 'PUT') {
+
+    $id = $_GET['id'] ?? null;
+
+    $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
+
+    $stmt->execute([$id]);
+
+    if ($stmt->fetch() === false) {
+        http_response_code(404);
+        echo json_encode(['error' => 'not found']);
+        exit;
+    }
+}
 
     $data = json_decode(file_get_contents('php://input'),true );
 
@@ -67,6 +84,19 @@ if (!empty($errors)) {
 
     echo json_encode(['error' => 'validation','fields' => $errors]);
 
+    exit;
+}
+
+
+// PUT: Update a product
+if ($method === 'PUT') {
+
+    $stmt = $pdo->prepare("UPDATE products SET name = ?, price = ?, stock = ? WHERE id = ?");
+
+    $stmt->execute([$name, $price, $stock, $id]);
+
+    http_response_code(200);
+    echo json_encode(['id' => (int) $id,'name' => $name,'price' => $price,'stock' => $stock]);
     exit;
 }
 
