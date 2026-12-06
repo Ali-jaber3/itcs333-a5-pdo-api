@@ -8,6 +8,13 @@ require_once __DIR__ . '/../../src/db.php';
 $pdo = db();
 $method = $_SERVER['REQUEST_METHOD'];
 
+if (isset($_GET['id']) && !is_string($_GET['id'])) {
+    http_response_code(404);
+    echo json_encode(['error' => 'not found']);
+    
+    exit;
+}
+
 if ($method === 'GET') {
 
     // GET: Single product
@@ -65,6 +72,10 @@ if ($method === 'PUT') {
 
     $data = json_decode(file_get_contents('php://input'),true );
 
+    if (!is_array($data)) {
+    $data = [];
+}
+
 // Validate product data
 $errors = [];
 
@@ -75,7 +86,8 @@ $stock = array_key_exists('stock', $data ?? [])
 
 if (!is_string($name) || strlen(trim($name)) < 1 || mb_strlen($name) > 100) {$errors['name'] = 'Invalid name';}
 
-if ((!is_int($price) && !is_float($price)) || $price < 0) {$errors['price'] = 'Invalid price';}
+if ((!is_int($price) && !is_float($price)) || $price < 0 || !is_finite((float)$price)) {
+    $errors['price'] = 'Invalid price';}
 
 if (!is_int($stock) || $stock < 0) {$errors['stock'] = 'Invalid stock';}
 
