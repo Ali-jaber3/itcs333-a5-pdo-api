@@ -48,9 +48,27 @@ if ($method ==='POST') {
 
     $data = json_decode(file_get_contents('php://input'),true );
 
-    $name = $data['name'];
-    $price = $data['price'];
-    $stock = $data['stock'] ?? 0;
+// Validate product data
+$errors = [];
+
+$name = $data['name'] ?? null;
+$price = $data['price'] ?? null;
+$stock = array_key_exists('stock', $data ?? [])
+    ? $data['stock'] : 0;
+
+if (!is_string($name) || strlen(trim($name)) < 1 || mb_strlen($name) > 100) {$errors['name'] = 'Invalid name';}
+
+if ((!is_int($price) && !is_float($price)) || $price < 0) {$errors['price'] = 'Invalid price';}
+
+if (!is_int($stock) || $stock < 0) {$errors['stock'] = 'Invalid stock';}
+
+if (!empty($errors)) {
+    http_response_code(422);
+
+    echo json_encode(['error' => 'validation','fields' => $errors]);
+
+    exit;
+}
 
     $stmt = $pdo->prepare("INSERT INTO products (name,price,stock)  VALUES (?,?,?)" );
     $stmt->execute([$name, $price, $stock]);
