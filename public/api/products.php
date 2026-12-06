@@ -16,5 +16,27 @@ $method = $_SERVER['REQUEST_METHOD'];
 // TODO: implement GET (list + ?id=), POST, PUT ?id=, DELETE ?id=
 // Return the correct HTTP status codes and JSON per the contract.
 
+
+
+// GET: List all products
+if ($method === 'GET') {
+
+    $stmt = $pdo->prepare(
+        "SELECT * FROM products ORDER BY id"
+    );
+
+    $stmt->execute();
+
+    $products = $stmt->fetchAll();
+
+    http_response_code(200);
+
+    echo json_encode($products);
+
+    exit;
+}
+
+
 http_response_code(501);
 echo json_encode(['error' => 'not implemented']);
+
