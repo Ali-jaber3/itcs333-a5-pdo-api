@@ -40,5 +40,27 @@ if ($method === 'GET') {
     exit;
 }
 
+
+
+
+// POST: Create a new product
+if ($method ==='POST') {
+
+    $data = json_decode(file_get_contents('php://input'),true );
+
+    $name = $data['name'];
+    $price = $data['price'];
+    $stock = $data['stock'] ?? 0;
+
+    $stmt = $pdo->prepare("INSERT INTO products (name,price,stock)  VALUES (?,?,?)" );
+    $stmt->execute([$name, $price, $stock]);
+    $id = (int) $pdo->lastInsertId();
+
+    http_response_code(201);
+    echo json_encode(['id' => $id,'name' => $name,'price' => $price,'stock' => $stock ]);
+    exit;
+}
+
+
 http_response_code(501);
 echo json_encode(['error' => 'not implemented']);
